@@ -1,0 +1,12 @@
+{
+  "name": "九霄御剑 · 3D 修仙御剑肉鸽",
+  "short_name": "九霄御剑",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#040810",
+  "theme_color": "#060b14",
+  "icons": [
+    { "src": "./ui/skill_shatter.png", "sizes": "220x220", "type": "image/png" }
+  ]
+}

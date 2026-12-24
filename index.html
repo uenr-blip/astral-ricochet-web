@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="theme-color" content="#060b14" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>九霄御剑 · 3D 修仙御剑肉鸽</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
+  <script type="module" crossorigin src="./assets/index-BhY0h9nK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BI7RKiXi.css">
+</head>
+<body>
+  <div id="game-shell">
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- Top Sumi-e Ink Banner HUD -->
+    <header id="hud-top" style="background-image:url('./ui/top_ink_banner.png')">
+      <div class="hud-top-inner">
+        <div id="seal-wave" class="cinnabar-seal" style="background-image:url('./ui/cinnabar_seal.png')">第 1 劫</div>
+        <div class="hud-stats">
+          <span id="lbl-stats">飞剑 10 · 剑威 1</span>
+          <span id="lbl-stones" class="stones-pill">✦ 0 灵石</span>
+        </div>
+        <div class="hud-right">
+          <span id="lbl-score" class="score-num">0</span>
+          <button id="btn-pause" class="seal-icon serif-sm hidden" title="暂停/构筑">⏸</button>
+          <button id="btn-skin" class="seal-icon" title="切换仙境">墨</button>
+          <button id="btn-sound" class="seal-icon" title="音效开关">律</button>
+          <button id="btn-lang" class="seal-icon serif-sm" title="中/EN">EN</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- In-Run Hero Vitality (真元) & Live XP Level-Up Bar -->
+    <div id="run-status-bar" class="hidden">
+      <div id="hp-pill">♥ 5/5</div>
+      <div id="xp-track">
+        <div id="xp-fill"></div>
+        <span id="lbl-xp">Lv.1 炼气 · 修为 0/70</span>
+      </div>
+    </div>
+
+    <!-- Damage Screen Flash -->
+    <div id="dmg-flash"></div>
+
+    <!-- Active Relic Icon Strip & Boss Health Bar -->
+    <div id="lbl-relics"></div>
+    <div id="boss-bar-wrap" class="hidden">
+      <div id="boss-bar-fill"></div>
+      <div id="lbl-boss-bar">♛ 九幽妖尊</div>
+      <div id="boss-stagger-wrap" class="hidden">
+        <div id="boss-stagger-fill"></div>
+        <span id="lbl-boss-stagger">⚡ 妖印蓄力 · 击破眩晕</span>
+      </div>
+    </div>
+
+    <!-- First-Shot Aiming Guide & Cancel Aim Pill -->
+    <div id="aim-hint" class="hidden">✦ 滑动瞄准 · 借墙弹射引爆 🔥赤符桶</div>
+    <div id="aim-cancel-tip" class="hidden">松手取消发射</div>
+
+    <!-- Live Achievement Unlock Toast -->
+    <div id="ach-toast" class="hidden"></div>
+
+    <!-- Floating Calligraphy Combo Callout -->
+    <div id="lbl-combo" class="hidden">×12 连斩</div>
+
+    <!-- 3D Projected World Labels Container (HP, +1, Floating Damage) -->
+    <div id="world-labels"></div>
+
+    <!-- Firing Quick Controls -->
+    <div id="fire-bar" class="hidden">
+      <button id="btn-speed" class="mini-plaque">疾速 2.4×</button>
+      <button id="btn-recall" class="mini-plaque danger">归鞘收剑</button>
+    </div>
+
+    <!-- Sword Qi Ultimate Gauge -->
+    <div id="qi-wrap">
+      <div id="qi-fill"></div>
+      <span id="lbl-qi">剑魂灵力 0%</span>
+    </div>
+
+    <!-- 5 Painted Octagonal Skill Medallions -->
+    <footer id="skill-bar">
+      <button class="skill-slot" data-skill="rain">
+        <div class="medallion"><img src="./ui/skill_rain.png" alt="万剑归宗" /><span class="badge">1</span></div>
+        <span class="skill-cap">万剑归宗</span>
+      </button>
+      <button class="skill-slot" data-skill="freeze">
+        <div class="medallion"><img src="./ui/skill_freeze.png" alt="玄冰阵" /><span class="badge">1</span></div>
+        <span class="skill-cap">玄冰阵</span>
+      </button>
+      <button class="skill-slot" data-skill="shatter">
+        <div class="medallion"><img src="./ui/skill_shatter.png" alt="震天印" /><span class="badge">1</span></div>
+        <span class="skill-cap">震天印</span>
+      </button>
+      <button class="skill-slot" data-skill="thunder">
+        <div class="medallion"><img src="./ui/skill_thunder.png" alt="九霄天雷" /><span class="badge">1</span></div>
+        <span class="skill-cap">九霄天雷</span>
+      </button>
+      <button class="skill-slot" data-skill="lotus">
+        <div class="medallion"><img src="./ui/skill_lotus.png" alt="赤莲焚天" /><span class="badge">1</span></div>
+        <span class="skill-cap">赤莲焚天</span>
+      </button>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay">
+      <img src="./ui/title_logo_gold.png" class="loading-logo" alt="九霄御剑" />
+      <div class="loading-track"><div id="loading-fill"></div></div>
+      <div id="loading-text">正在凝聚太极剑阵与 3D 仙侠高模...</div>
+    </div>
+
+    <!-- AAA Clean Xianxia Lobby Overlay (Zero Battle Clutter, Hero Centerpiece) -->
+    <div id="title-overlay" class="overlay hidden">
+      <div class="lobby-top">
+        <div class="lobby-profile">
+          <div id="realm-badge" class="lobby-realm">炼气一层</div>
+          <div id="lobby-stones" class="lobby-stones">✦ 0 灵石</div>
+        </div>
+        <div class="lobby-top-actions">
+          <button id="btn-lobby-skin" class="lobby-chip" title="切换仙境">❖ 太极云巅</button>
+          <button id="btn-lobby-sound" class="seal-icon" title="音效">律</button>
+          <button id="btn-lobby-lang" class="seal-icon serif-sm" title="语言">EN</button>
+        </div>
+      </div>
+
+      <div class="lobby-hero-head">
+        <img src="./ui/title_logo_gold.png" class="title-logo" alt="九霄御剑" />
+        <div id="lobby-best" class="lobby-best">最高 0 分 · 第 1 劫</div>
+      </div>
+
+      <!-- Open Center Showcase Stage for 3D Hero -->
+      <div class="lobby-stage">
+        <button id="btn-hero-prev" class="hero-arrow" aria-label="上一位">‹</button>
+        <div class="hero-spacer"></div>
+        <button id="btn-hero-next" class="hero-arrow" aria-label="下一位">›</button>
+      </div>
+
+      <!-- Clean Bottom Action Dock -->
+      <div class="lobby-bottom">
+        <div class="hero-nameplate">
+          <div class="hero-pills" id="lobby-hero-pills"></div>
+          <span id="hero-passive-tip" class="passive-tip"></span>
+        </div>
+
+        <div class="mode-seg" id="mode-row">
+          <button id="btn-campaign" class="seg-btn">⚔ 秘境闯关</button>
+          <button id="btn-endless" class="seg-btn active">无尽试炼</button>
+          <button id="btn-daily" class="seg-btn">每日剑阵</button>
+        </div>
+
+        <button id="btn-play" class="cta-brush" style="background-image:url('./ui/cta_brush_red.png')">御 剑 开 战</button>
+
+        <nav class="lobby-dock">
+          <button id="btn-cultivate" class="dock-item">
+            <span class="dock-ico">☯</span>
+            <span>修炼<span id="cult-dot" class="red-dot hidden"></span></span>
+          </button>
+          <button id="btn-vault" class="dock-item">
+            <span class="dock-ico">✦</span>
+            <span>藏宝阁</span>
+          </button>
+          <button id="btn-ach" class="dock-item">
+            <span class="dock-ico">🎖</span>
+            <span>成就<span id="ach-dot" class="red-dot hidden"></span></span>
+          </button>
+          <button id="btn-rank" class="dock-item">
+            <span class="dock-ico">🏆</span>
+            <span>琅琊榜</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Cultivation Meta-Progression Modal (局外修为境界突破) -->
+    <div id="cultivate-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2 id="cult-title">☯ 境界修炼 · 灵石破境</h2>
+          <span id="cult-stones" class="stones-pill big">✦ 0 灵石</span>
+        </div>
+        <div id="cult-realm-banner" class="cult-realm-banner"></div>
+        <div id="cult-list" class="cult-list"></div>
+        <button id="btn-cult-close" class="plaque-btn active" style="width:100%;margin-top:10px;">返回剑台</button>
+      </div>
+    </div>
+
+    <!-- Treasure Vault Modal (仙器法宝 + 剑气幻化皮肤) -->
+    <div id="vault-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>✦ 藏宝阁 · 仙器与剑气</h2>
+          <span id="vault-stones" class="stones-pill big">✦ 0 灵石</span>
+        </div>
+        <div class="row-group" style="margin-bottom:10px;">
+          <button id="tab-artifacts" class="plaque-btn active" style="flex:1;">🏺 仙器法宝</button>
+          <button id="tab-sword-skins" class="plaque-btn" style="flex:1;">✦ 剑气幻化</button>
+        </div>
+        <div id="vault-list" class="cult-list"></div>
+        <button id="btn-vault-close" class="plaque-btn active" style="width:100%;margin-top:10px;">返回剑台</button>
+      </div>
+    </div>
+
+    <!-- Random Xianxia Encounter Modal (仙缘奇遇) -->
+    <div id="encounter-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <h2 id="enc-title" class="modal-title-center">✦ 触发仙缘奇遇</h2>
+        <div id="enc-desc" class="cult-realm-banner"></div>
+        <div id="enc-choices" class="relic-cards"></div>
+      </div>
+    </div>
+
+    <!-- Pause & Live Build Inspector Modal (暂停与当前构筑) -->
+    <div id="pause-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <h2 class="modal-title-center">⏸ 暂歇调息 · 当前构筑</h2>
+        <div id="pause-stats" class="cult-realm-banner" style="text-align:left;line-height:1.7;"></div>
+        <div class="row-group" style="margin-top:10px;">
+          <button id="btn-pause-resume" class="plaque-btn active" style="flex:1;">继续斩妖</button>
+          <button id="btn-pause-restart" class="plaque-btn gold" style="flex:1;">重开本局</button>
+        </div>
+        <button id="btn-pause-home" class="plaque-btn" style="width:100%;margin-top:8px;">返回封面</button>
+      </div>
+    </div>
+
+    <!-- Achievements Modal (仙道成就悬赏) -->
+    <div id="ach-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>🎖 仙道成就 · 灵石悬赏</h2>
+          <span id="ach-stones" class="stones-pill big">✦ 0 灵石</span>
+        </div>
+        <div id="ach-list" class="cult-list"></div>
+        <button id="btn-ach-close" class="plaque-btn active" style="width:100%;margin-top:10px;">返回剑台</button>
+      </div>
+    </div>
+
+    <!-- Story Campaign Modal (五重秘境闯关) -->
+    <div id="campaign-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>⚔ 秘境闯关 · 五重渡劫</h2>
+        </div>
+        <div id="campaign-list" class="cult-list"></div>
+        <button id="btn-camp-close" class="plaque-btn active" style="width:100%;margin-top:10px;">返回剑台</button>
+      </div>
+    </div>
+
+    <!-- Victory Overlay (秘境通关!) -->
+    <div id="victory-overlay" class="overlay hidden">
+      <div class="scroll-modal center">
+        <div class="over-kicker" style="color:#ffe27a;">秘 境 通 关 · 渡 劫 成 功</div>
+        <div id="lbl-vic-title" style="font-family:var(--font-calli);font-size:32px;color:#fff6de;"></div>
+        <div id="lbl-vic-score" class="over-score">0</div>
+        <div id="lbl-vic-reward" class="over-reward"></div>
+        <div class="row-group" style="width:100%;margin-top:10px;">
+          <button id="btn-vic-home" class="plaque-btn" style="flex:1;">返回剑台</button>
+          <button id="btn-vic-next" class="cta-brush small" style="flex:1.4;background-image:url('./ui/cta_brush_red.png')">下一重秘境</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Leaderboard Modal (琅琊战绩榜) -->
+    <div id="rank-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>🏆 琅琊榜 · 仙界战绩</h2>
+        </div>
+        <div id="rank-list" class="cult-list"></div>
+        <button id="btn-rank-close" class="plaque-btn active" style="width:100%;margin-top:10px;">返回剑台</button>
+      </div>
+    </div>
+
+    <!-- Boss Relic Draft Overlay (Every 5 waves) -->
+    <div id="relic-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <h2 id="relic-title" class="modal-title-center">♛ 突破第 5 劫 · 择一仙法</h2>
+        <div id="relic-cards" class="relic-cards"></div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="over-overlay" class="overlay hidden">
+      <div class="scroll-modal center">
+        <div class="over-kicker">劫 数 已 尽</div>
+        <div id="lbl-over-score" class="over-score">0</div>
+        <div id="lbl-over-sub" class="over-sub"></div>
+        <div id="lbl-over-reward" class="over-reward"></div>
+        <div class="row-group" style="width:100%;margin-top:10px;">
+          <button id="btn-share" class="plaque-btn" style="flex:1;">📜 复制战绩</button>
+          <button id="btn-over-cult" class="plaque-btn gold" style="flex:1;">☯ 境界突破</button>
+        </div>
+        <button id="btn-retry" class="cta-brush small" style="width:240px;margin-top:4px;background-image:url('./ui/cta_brush_red.png')">再 入 墨 阵</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
