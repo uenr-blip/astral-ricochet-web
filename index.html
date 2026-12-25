@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="theme-color" content="#060b14" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>九霄御剑 · 3D 修仙御剑肉鸽</title>
+  <title>剑问长生 · 3D 修仙御剑肉鸽</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Serif+SC:wght@500;700;900&display=swap" rel="stylesheet" />
-  <script type="module" crossorigin src="./assets/index-BhY0h9nK.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BI7RKiXi.css">
+  <script type="module" crossorigin src="./assets/index-BZ7wECZe.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-BRyHW91Z.css">
 </head>
 <body>
   <div id="game-shell">
@@ -28,6 +28,7 @@
         </div>
         <div class="hud-right">
           <span id="lbl-score" class="score-num">0</span>
+          <button id="btn-home" class="seal-icon" title="返回主页">返</button>
           <button id="btn-pause" class="seal-icon serif-sm hidden" title="暂停/构筑">⏸</button>
           <button id="btn-skin" class="seal-icon" title="切换仙境">墨</button>
           <button id="btn-sound" class="seal-icon" title="音效开关">律</button>
@@ -110,7 +111,7 @@
 
     <!-- Loading Overlay -->
     <div id="loading-overlay">
-      <img src="./ui/title_logo_gold.png" class="loading-logo" alt="九霄御剑" />
+      <img src="./ui/title_logo_gold.png?v=jwcs1" class="loading-logo" alt="剑问长生" />
       <div class="loading-track"><div id="loading-fill"></div></div>
       <div id="loading-text">正在凝聚太极剑阵与 3D 仙侠高模...</div>
     </div>
@@ -124,13 +125,14 @@
         </div>
         <div class="lobby-top-actions">
           <button id="btn-lobby-skin" class="lobby-chip" title="切换仙境">❖ 太极云巅</button>
+          <button id="btn-lobby-guide" class="seal-icon" title="剑道秘笈">笈</button>
           <button id="btn-lobby-sound" class="seal-icon" title="音效">律</button>
           <button id="btn-lobby-lang" class="seal-icon serif-sm" title="语言">EN</button>
         </div>
       </div>
 
       <div class="lobby-hero-head">
-        <img src="./ui/title_logo_gold.png" class="title-logo" alt="九霄御剑" />
+        <img src="./ui/title_logo_gold.png?v=jwcs1" class="title-logo" alt="剑问长生" />
         <div id="lobby-best" class="lobby-best">最高 0 分 · 第 1 劫</div>
       </div>
 
@@ -164,6 +166,10 @@
           <button id="btn-vault" class="dock-item">
             <span class="dock-ico">✦</span>
             <span>藏宝阁</span>
+          </button>
+          <button id="btn-lobby-shop" class="dock-item dock-shop">
+            <span class="dock-ico">💎</span>
+            <span>仙坊</span>
           </button>
           <button id="btn-ach" class="dock-item">
             <span class="dock-ico">🎖</span>
@@ -200,6 +206,7 @@
         <div class="row-group" style="margin-bottom:10px;">
           <button id="tab-artifacts" class="plaque-btn active" style="flex:1;">🏺 仙器法宝</button>
           <button id="tab-sword-skins" class="plaque-btn" style="flex:1;">✦ 剑气幻化</button>
+          <button id="tab-shop" class="plaque-btn gold" style="flex:1;">💎 仙坊特惠</button>
         </div>
         <div id="vault-list" class="cult-list"></div>
         <button id="btn-vault-close" class="plaque-btn active" style="width:100%;margin-top:10px;">返回剑台</button>
@@ -224,7 +231,10 @@
           <button id="btn-pause-resume" class="plaque-btn active" style="flex:1;">继续斩妖</button>
           <button id="btn-pause-restart" class="plaque-btn gold" style="flex:1;">重开本局</button>
         </div>
-        <button id="btn-pause-home" class="plaque-btn" style="width:100%;margin-top:8px;">返回封面</button>
+        <div class="row-group" style="margin-top:8px;">
+          <button id="btn-pause-guide" class="plaque-btn" style="flex:1;">📜 剑道秘笈</button>
+          <button id="btn-pause-home" class="plaque-btn" style="flex:1;">返回封面</button>
+        </div>
       </div>
     </div>
 
@@ -281,6 +291,40 @@
       <div class="scroll-modal">
         <h2 id="relic-title" class="modal-title-center">♛ 突破第 5 劫 · 择一仙法</h2>
         <div id="relic-cards" class="relic-cards"></div>
+        <button id="btn-relic-reroll" class="reward-cta-btn" style="width:100%;margin-top:10px;">🎬 看广告刷新 3 个仙法</button>
+      </div>
+    </div>
+
+    <!-- Codex / Strategy Guide Scroll Modal (剑道秘笈) -->
+    <div id="guide-overlay" class="overlay hidden">
+      <div class="scroll-modal">
+        <div class="modal-head">
+          <h2>📜 剑道秘笈 · 破局心法</h2>
+        </div>
+        <div class="cult-list guide-list">
+          <div class="guide-item">
+            <div class="guide-h">一、借墙绕后 · 破盾连斩</div>
+            <div class="guide-p">斜角擦墙将飞剑送入敌阵后方反复弹射，可打出数十连斩，并<b>绕后击碎玄铁重甲妖傀的正面妖盾</b>。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-h">二、集火顺序 · 先杀威胁</div>
+            <div class="guide-p">优先秒掉 <b>🔥射 血煞魔修</b>（发火球扣真元）与 <b>💚医 九幽巫祝</b>（给魔众回血）；顺路引爆 <b>💥 赤符桶</b> 触发连锁清屏。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-h">三、阵法借力 · 剑威倍增</div>
+            <div class="guide-p">瞄准时让剑路穿过 <b>☯ 聚灵阵</b>（+50% 剑威并加速充能）以及 <b>分影×2 / 暴击×2</b> 法阵，单轮伤害翻倍。</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-h">四、破绽打断 · 斩杀双妖王</div>
+            <div class="guide-p">第 5/10/15…劫降临 <b>穷奇凶兽 / 血煞魔尊</b>；蓄力时全力集火打破 <b>⚡ 破绽槽</b> 可眩晕 Boss 并爆大量灵石！</div>
+          </div>
+          <div class="guide-item">
+            <div class="guide-h">五、残血回春 · 留招渡劫</div>
+            <div class="guide-p">血量不满时优先吃掉战场 <b>♥+1 回春灵丹</b>；<b>玄冰阵</b>（冻结 2 回合）与 <b>震天印</b>（秒清前排）留作危急救场。</div>
+          </div>
+          <div class="guide-keys">电脑快捷键：<b>1–5</b> 放仙法 · <b>Space</b> 2.4× 疾速 · <b>R</b> 一键收剑 · <b>Esc</b> 暂停</div>
+        </div>
+        <button id="btn-guide-close" class="plaque-btn active" style="width:100%;margin-top:10px;">了然于胸 · 返回</button>
       </div>
     </div>
 
@@ -291,7 +335,11 @@
         <div id="lbl-over-score" class="over-score">0</div>
         <div id="lbl-over-sub" class="over-sub"></div>
         <div id="lbl-over-reward" class="over-reward"></div>
-        <div class="row-group" style="width:100%;margin-top:10px;">
+        <div class="reward-cta-row">
+          <button id="btn-over-revive" class="reward-cta-btn revive">♥ 看广告满血复活</button>
+          <button id="btn-over-double" class="reward-cta-btn double">✦ 看广告灵石 ×2</button>
+        </div>
+        <div class="row-group" style="width:100%;margin-top:8px;">
           <button id="btn-share" class="plaque-btn" style="flex:1;">📜 复制战绩</button>
           <button id="btn-over-cult" class="plaque-btn gold" style="flex:1;">☯ 境界突破</button>
         </div>

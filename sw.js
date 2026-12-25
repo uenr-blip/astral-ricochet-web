@@ -1,4 +1,4 @@
-const CACHE = 'astral-ricochet-v2';
+const CACHE = 'jianwen-changsheng-v14';
 self.addEventListener('install', () => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
   e.waitUntil(
